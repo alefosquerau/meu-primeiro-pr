@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Delega uma tarefa ao DeepSeek rodando via Claude Code headless, num worktree isolado.
+# Delega uma tarefa ao Claude rodando via Claude Code headless, num worktree isolado.
 # Uso: ./orquestracao/delegar.sh orquestracao/tarefas/T-001.md
-# Requer: DEEPSEEK_API_KEY no ambiente (nunca no repo). Rode DENTRO do repo do app.
-# Opcionais: TEST_CMD="npm test"  WORKER_MODEL=deepseek-chat  MAX_TURNS=40
+# Requer: Claude Code autenticado (/login ou ANTHROPIC_API_KEY no ambiente, nunca no repo).
+# Rode DENTRO do repo do app.
+# Opcionais: TEST_CMD="npm test"  WORKER_MODEL=claude-opus-5-6  MAX_TURNS=40
 set -euo pipefail
 
 TASK_FILE="${1:?uso: delegar.sh <arquivo-da-tarefa.md>}"
-: "${DEEPSEEK_API_KEY:?defina DEEPSEEK_API_KEY no ambiente}"
-WORKER_MODEL="${WORKER_MODEL:-deepseek-chat}"
+WORKER_MODEL="${WORKER_MODEL:-claude-opus-5-6}"
 MAX_TURNS="${MAX_TURNS:-40}"
 TEST_CMD="${TEST_CMD:-}"
 
@@ -28,11 +28,8 @@ Regras do worker:
 - Se algo estiver ambíguo, liste em \"duvidas\" em vez de adivinhar."
 
 cd "$WT"
-ANTHROPIC_BASE_URL="https://api.deepseek.com/anthropic" \
-ANTHROPIC_AUTH_TOKEN="$DEEPSEEK_API_KEY" \
-ANTHROPIC_MODEL="$WORKER_MODEL" \
-ANTHROPIC_SMALL_FAST_MODEL="$WORKER_MODEL" \
 claude -p "$PROMPT" \
+  --model "$WORKER_MODEL" \
   --output-format json \
   --permission-mode acceptEdits \
   --allowedTools "Read" "Edit" "Write" "Glob" "Grep" "Bash(git diff:*)" "Bash(git status:*)" "Bash(npm test:*)" "Bash(npm run:*)" \
